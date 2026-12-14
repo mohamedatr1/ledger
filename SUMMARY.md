@@ -172,6 +172,10 @@ Another local PostgreSQL instance took port 5433 after a reboot. The existing `.
 
 The dev log filled with `POST /api/runner/claim`, `/api/runner/operations/claim`, `/api/runner/lifecycle/claim` and `/api/runner/heartbeat` 404s although the user did nothing. Ledger contains no runner code: a clean browser profile on a fresh port produced zero such requests, while an already-open tab with injected tooling (also the source of the `rtl-enabled` hydration warning) polled them continuously. Added a development-only shim at `src/app/api/runner/[...path]` returning `204 No Content` for those probes (production stays `404`), documented it in OPERATIONS, regenerated screenshots, and published the repository.
 
+### Phase 17 — Dev-server log flood and abrupt-stop hardening
+
+With the instant-204 shim the injected poller recursed almost immediately, flooding the dev log with 204s (and the page appeared to restart repeatedly), on top of dev-only `eval()` CSP noise and the extension’s `rtl-enabled` hydration mismatch. Fixes: claim endpoints now use long-poll semantics in development (held ~20s before `204`; heartbeats immediate; production still instant `404`), CSP allows `unsafe-eval` only outside production, `<html>` carries `suppressHydrationWarning` for extension-added attributes, and `npm run dev` runs through `scripts/dev.mjs` with a bounded 1 GB heap (configurable) and signal forwarding so the process is not OOM-killed on low-memory hosts. Verified on an isolated port with a clean browser: login works with zero console errors/warnings, claim holds ~20s, heartbeat is instant, production stays strict.
+
 ### Phase 16 — Security review findings addressed
 
 1. **Reconciliation origin spoofing (fixed):** removed `origin` from `reconcileSchema` and from the public `confirmReconciliation` signature. Origin is now internal — `"manual"` for the API/UI path, `"auto"` only from the internal `autoReconcile` path (private `confirmReconciliationWithOrigin`) — and is recorded in the attempt and audit metadata.
