@@ -39,8 +39,8 @@ For a PostgreSQL server not on the default local port, set `TEST_DATABASE_URL`, 
 | Command | Result |
 | --- | --- |
 | `npx tsc --noEmit` | **0 errors** (strict) |
-| `npx vitest run` | **11 files, 71 tests passed** in 56.24s wall time |
-| `npx playwright test` | **7/7 journeys passed**, Chromium, production build on :3100 (2.0m) |
+| `npx vitest run` | **11 files, 82 tests passed** in 58.85s wall time |
+| `npx playwright test` | **7/7 journeys passed**, Chromium, production build on :3100 (1.8m) |
 | `npm run db:verify` | **15/15 checks passed** on seeded demo data |
 | `npm run build` | **success**, TypeScript clean |
 | `npm audit --omit=dev` | **0 production vulnerabilities** at the time of review |
@@ -48,22 +48,22 @@ For a PostgreSQL server not on the default local port, set `TEST_DATABASE_URL`, 
 
 The 404 log during E2E is the expected cross-tenant isolation assertion. An initial full E2E run timed out on the import upload once; the isolated journey and the subsequent full run both passed. The final recorded run is 7/7.
 
-## Test inventory (71)
+## Test inventory (82)
 
 | File | # | Coverage |
 | --- | --- | --- |
-| `money.test.ts` | 7 | precision rejection, exponents (JPY/KWD), negative/parenthesised, formatting, basis-point tax, safe cap |
+| `money.test.ts` | 8 | precision rejection, exponents (JPY/KWD/DZD), negative/parenthesised, formatting, basis-point tax, safe cap, unsupported-currency rejection |
 | `ledger.test.ts` | 9 | balanced posting, unbalanced rejection, DB-level unbalanced post, zero/single-line, immutability, reversal, cancellation, invoice immutability |
 | `payments.test.ts` | 9 | idempotency, external-id dedupe, partial allocation, DB caps, refunds, allocation reversal, payment reversal, deterministic random invariant workload |
 | `invoices.test.ts` | 3 | credit adjustment, reversal journal, adjustment immutability, cancellation after reversal, credited-vs-paid state |
 | `imports.test.ts` | 7 | parse/validate/confirm, duplicate file/fingerprint, skip-invalid, headerless remap, currency/binary rejection, cancelled re-upload |
-| `reconciliation.test.ts` | 10 | candidate explanations, exact-sum rule, double-confirm block, DB unique, undo history, split, capacity, duplicate acknowledgement, statement-as-payment, refund guard, auto policy |
-| `tenant.test.ts` | 4 | service IDOR, dashboard isolation, DB cross-tenant trigger, membership boundaries |
+| `reconciliation.test.ts` | 19 | candidate explanations, exact-sum rule, double-confirm block, DB unique, undo history, split, capacity, duplicate acknowledgement, statement-as-payment, refund guard, auto policy (off by default; positive exact match; below-minimum-score, ambiguous, duplicate-suspicion, reference-mismatch, reference-in-description and date-tolerance negative cases), confirmation score on still-available balance, API cannot spoof `auto` origin |
+| `tenant.test.ts` | 5 | service IDOR, dashboard isolation, DB cross-tenant trigger, membership boundaries, unsupported/DZD functional-currency validation at the service layer |
 | `audit.test.ts` | 5 | chain verify, UPDATE/DELETE blocks, metadata tamper detection, attribution |
 | `failure.test.ts` | 4 | failed allocation leaves no journal/audit/outbox, failed import rollback, invalid customer, simulated crash rollback |
 | `concurrency.test.ts` | 1 | two processes race one allocation; exactly one commits |
 | `api.test.ts` | 12 | health, login/me/logout, bad password, CSRF, role capabilities, analyst/ledger gates, cross-tenant 404, org switch refusal, money validation + idempotency, webhook signature/replay/tenant scoping, rate limit |
-| **Total** | **71** | |
+| **Total** | **82** | |
 
 ## Required critical scenarios — evidence map
 

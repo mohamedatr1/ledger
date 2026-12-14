@@ -165,6 +165,11 @@ function scoreCandidate(
     Boolean,
   );
   const txnTokens = refTokens(txn.description);
+  // "Exact" reference match is defined narrowly: the statement transaction's
+  // reference field equals the payment's reference or external id (both
+  // normalised). A payment reference merely appearing inside the statement
+  // description is supporting evidence (+12) but is NOT an exact match, so it
+  // can never satisfy the auto-reconciliation exactness gate on its own.
   let referenceExact = false;
   if (txnRef && paymentRefs.includes(txnRef)) {
     referenceExact = true;
@@ -177,7 +182,6 @@ function scoreCandidate(
     const shared = paymentRefs.find((ref) => ref.length >= 4 && txnTokens.includes(ref));
     if (shared) {
       score += 12;
-      referenceExact = true;
       reasons.push({
         code: "reference_in_description",
         label: "Payment reference appears in the description",
@@ -405,6 +409,10 @@ export async function getCandidates(actor: ServiceActor, statementId: string) {
   };
 }
 
+/**
+ * Public confirmation path used by the API and UI. The origin is always
+ * "manual": callers cannot tag a human confirmation as automatic.
+ */
 export async function confirmReconciliation(
   actor: ServiceActor,
   input: {
@@ -412,8 +420,24 @@ export async function confirmReconciliation(
     matches: Array<{ paymentId: string; amountMinor: number }>;
     notes?: string | null;
     acknowledgeDuplicate?: boolean;
-    origin?: "manual" | "auto";
   },
+) {
+  return await confirmReconciliationWithOrigin(actor, input, "manual");
+}
+
+/**
+ * Internal confirmation implementation. Only code inside this module may
+ * choose the origin; the auto-reconcile path below passes "auto".
+ */
+async function confirmReconciliationWithOrigin(
+  actor: ServiceActor,
+  input: {
+    statementTransactionId: string;
+    matches: Array<{ paymentId: string; amountMinor: number }>;
+    notes?: string | null;
+    acknowledgeDuplicate?: boolean;
+  },
+  origin: "manual" | "auto",
 ) {
   requireCapability(actor, "reconciliation:write");
   if (!input.matches.length) throw validation("Select at least one payment to reconcile");
@@ -461,12 +485,18 @@ export async function confirmReconciliation(
       amount_minor: number;
       currency: string;
       status: string;
+      method: string;
+      source: string;
       reference: string | null;
+      external_id: string | null;
       customer_id: string | null;
       received_at: string;
+      refunded_minor: number;
+      reconciled_minor: number;
+      available_for_reconciliation: number;
     }> = [];
     for (const match of input.matches) {
-      const payment = await db.prepare(`SELECT p.id, p.amount_minor, p.currency, p.status, p.reference, p.customer_id, p.received_at,
+      const payment = await db.prepare(`SELECT p.id, p.amount_minor, p.currency, p.status, p.method, p.source, p.reference, p.external_id, p.customer_id, p.received_at,
         COALESCE(pb.refunded_minor, 0) AS refunded_minor
        FROM payments p LEFT JOIN v_payment_balances pb ON pb.id = p.id
        WHERE p.id = ? AND p.org_id = ?`).get(match.paymentId, actor.orgId) as
@@ -475,7 +505,10 @@ export async function confirmReconciliation(
             amount_minor: number;
             currency: string;
             status: string;
+            method: string;
+            source: string;
             reference: string | null;
+            external_id: string | null;
             customer_id: string | null;
             received_at: string;
             refunded_minor: number;
@@ -495,7 +528,14 @@ export async function confirmReconciliation(
           `Payment ${payment.reference ?? payment.id} only has ${Math.max(0, available)} minor units left to reconcile`,
         );
       }
-      paymentRows.push(payment);
+      // Carry the real balances into scoring so the recorded score is the
+      // score the user saw for this payment at confirmation time (amount
+      // already refunded or reconciled elsewhere must not look available).
+      paymentRows.push({
+        ...payment,
+        reconciled_minor: alreadyMatched.total,
+        available_for_reconciliation: Math.max(0, available),
+      });
     }
 
     const settings = parseSettings(
@@ -515,13 +555,6 @@ export async function confirmReconciliation(
           {
             ...p,
             customer_name: customer?.name ?? null,
-            external_id: null,
-            method: "bank_transfer",
-            source: "manual",
-            reconciled_minor: 0,
-            refunded_minor: 0,
-            available_for_reconciliation: p.amount_minor,
-            status: p.status,
           },
           settings,
           false,
@@ -540,7 +573,7 @@ export async function confirmReconciliation(
     const explanation = {
       algorithm: RECON_ALGORITHM,
       generatedAt: nowIso(),
-      origin: input.origin ?? "manual",
+      origin,
       duplicateAcknowledged: Boolean(duplicate && input.acknowledgeDuplicate),
       reasons:
         input.matches.length === 1
@@ -561,7 +594,7 @@ export async function confirmReconciliation(
     matchType,
     total,
     score,
-    input.origin ?? "manual",
+    origin,
     JSON.stringify(explanation),
     input.notes?.trim() || null,
     actor.userId,
@@ -583,6 +616,7 @@ export async function confirmReconciliation(
       summary: `Statement transaction reconciled to ${input.matches.length} payment(s) with score ${score}`,
       metadata: {
         attemptId,
+        origin,
         score,
         matchType,
         matches: input.matches,
@@ -749,13 +783,12 @@ export async function autoReconcile(actor: ServiceActor) {
         skipped += 1;
         continue;
       }
-      await confirmReconciliation(actor, {
+      await confirmReconciliationWithOrigin(actor, {
         statementTransactionId: row.id,
         matches: [{ paymentId: best.paymentId, amountMinor: candidates.transaction.amount_minor }],
         notes: "Automatically matched under the organization auto-reconciliation policy",
-        origin: "auto",
         acknowledgeDuplicate: false,
-      });
+      }, "auto");
       matched += 1;
     } catch {
       skipped += 1;

@@ -82,7 +82,7 @@ npm run bench              # reproducible PostgreSQL performance dataset
 
 `npm run test:e2e` rebuilds the app, resets and migrates `ledger_e2e`, seeds it, starts production mode on port 3100 and runs Chromium journeys. It does **not** touch the development database. A GitHub Actions workflow at `.github/workflows/ci.yml` provisions PostgreSQL and runs the same gates (not executed in this local environment).
 
-Measured final state: 71/71 Vitest tests, 7/7 Playwright journeys, 15/15 database checks, clean production build. See [docs/TESTING.md](docs/TESTING.md) and `docs/evidence/` for command output.
+Measured final state: 82/82 Vitest tests, 7/7 Playwright journeys, 15/15 database checks, clean production build, GitHub Actions `ci` passing. See [docs/TESTING.md](docs/TESTING.md) and `docs/evidence/` for command output.
 
 ## Repository layout
 
@@ -113,7 +113,7 @@ docs/                     architecture, ADRs, API, security, operations, testing
 
 ## Important limits
 
-- **Single functional currency per organization.** Foreign-currency documents are rejected, never converted. No FX gain/loss model.
+- **Single functional currency per organization** (supported list enforced server-side, including DZD). Foreign-currency documents are rejected, never converted. No FX gain/loss model. Full limitation disclosures (bank, provider, currency/FX, HA, MFA/SSO, audit, security review, accounting) are tabulated in [FINAL-REPORT §12](docs/FINAL-REPORT.md).
 - **PostgreSQL is the only database.** Financial writes are serialised with a transaction-scoped advisory lock; the design targets one application instance. No HA, read-replica or multi-primary claim. In-memory rate limits and sessions remain per process.
 - **No live payment/bank integration.** The provider webhook is a documented HMAC adapter; the bank integration is CSV upload. No credentials or card data are stored.
 - **Reconciliation is operational**, not an accounting entry. It records a bank-statement-to-payment assertion with evidence and can be undone.

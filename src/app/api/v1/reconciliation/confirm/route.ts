@@ -14,7 +14,6 @@ export const POST = withAuth({ capability: "reconciliation:write" }, async ({ re
     matches,
     notes: body.notes,
     acknowledgeDuplicate: body.acknowledgeDuplicate,
-    origin: body.origin,
   });
   return { data: result };
 });

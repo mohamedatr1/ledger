@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   MAX_AMOUNT_MINOR,
   basisPointsOf,
+  currencySpec,
   formatMinor,
   formatMoney,
+  isSupportedCurrency,
   minorToDecimalString,
   parseMoney,
   parsePositiveMoney,
@@ -56,6 +58,16 @@ describe("exact money", () => {
     expect(minorToDecimalString(1234, "KWD")).toBe("1.234");
     expect(minorToDecimalString(123456, "USD")).toBe("1234.56");
     expect(minorToDecimalString(-5, "USD")).toBe("-0.05");
+  });
+
+  it("supports DZD (Algerian Dinar) and rejects unsupported currencies", () => {
+    expect(currencySpec("DZD")).toMatchObject({ code: "DZD", exponent: 2, name: "Algerian Dinar" });
+    expect(isSupportedCurrency("dzd")).toBe(true);
+    expect(parseMoney("1234.56", "DZD")).toBe(123_456);
+    expect(formatMinor(123_456, "DZD")).toBe("1,234.56");
+    expect(isSupportedCurrency("XXX")).toBe(false);
+    expect(() => currencySpec("XXX")).toThrow(/Unsupported currency/);
+    expect(() => parseMoney("1.00", "XXX")).toThrow(/Unsupported currency/);
   });
 
   it("computes tax in exact basis points with half-up rounding", () => {

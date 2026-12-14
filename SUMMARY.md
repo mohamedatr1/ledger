@@ -17,7 +17,7 @@ A complete, runnable financial operations platform called **Ledger**:
 - Responsive, polished operations UI with all twelve requested areas.
 - PostgreSQL 16 schema, migration runner, pool and serialised financial transactions.
 - Portfolio-ready demo workspace (24 Northwind customers / 28 invoices / 26 payments; 25/29/27 across both tenants) plus a demo guide and refreshed screenshots.
-- 71 automated tests (domain, DB, API, permissions, tenancy, failure, concurrency) and 7 Playwright browser journeys, all run against PostgreSQL.
+- 82 automated tests (domain, DB, API, permissions, tenancy, failure, concurrency) and 7 Playwright browser journeys, all run against PostgreSQL.
 - Documentation: README, product definition, architecture, 9 ADRs, API, imports, security threat model/review, operations, testing, demo guide, final report, this summary.
 
 Explicitly **not** delivered/claimed: live bank/provider integration, multi-currency, period close, MFA/password reset, HA/multi-node PostgreSQL, Docker/Kubernetes, certified accounting. Those are documented limits.
@@ -106,7 +106,7 @@ Created database-backed tests, then discovered and fixed issues (see §5). Final
 | Verification | Result |
 | --- | --- |
 | TypeScript strict | clean |
-| Vitest | 11 files, 71 tests passed (PostgreSQL) |
+| Vitest | 11 files, 82 tests passed (PostgreSQL) |
 | Playwright Chromium | 7 journeys passed |
 | Production build | success |
 | Financial/audit verify | 15/15 checks |
@@ -171,6 +171,14 @@ Another local PostgreSQL instance took port 5433 after a reboot. The existing `.
 ### Phase 15 — Runner-probe 404 flood diagnosed
 
 The dev log filled with `POST /api/runner/claim`, `/api/runner/operations/claim`, `/api/runner/lifecycle/claim` and `/api/runner/heartbeat` 404s although the user did nothing. Ledger contains no runner code: a clean browser profile on a fresh port produced zero such requests, while an already-open tab with injected tooling (also the source of the `rtl-enabled` hydration warning) polled them continuously. Added a development-only shim at `src/app/api/runner/[...path]` returning `204 No Content` for those probes (production stays `404`), documented it in OPERATIONS, regenerated screenshots, and published the repository.
+
+### Phase 16 — Security review findings addressed
+
+1. **Reconciliation origin spoofing (fixed):** removed `origin` from `reconcileSchema` and from the public `confirmReconciliation` signature. Origin is now internal — `"manual"` for the API/UI path, `"auto"` only from the internal `autoReconcile` path (private `confirmReconciliationWithOrigin`) — and is recorded in the attempt and audit metadata.
+2. **Automatic-reconciliation coverage (expanded to 19 reconciliation tests):** positive exact-match auto-confirmation asserting `origin = auto`, plus negative cases for below-minimum score, ambiguous candidates (margin < 10), duplicate suspicion, reference mismatch, and out-of-tolerance dates. “Exact reference” is now defined narrowly (statement reference field equals payment reference/external id); a reference occurring only in the description scores as evidence but is no longer exact, so it cannot auto-match.
+3. **Confirmation score fidelity (fixed):** confirmation scoring previously used the payment’s original amount with refunds/reconciliations zeroed. It now uses the still-available balance (amount − refunds − confirmed reconciliations) and the payment’s real method/source/external id, so the recorded score equals the candidate score shown to the user. Regression-tested with a partly reconciled payment.
+4. **Currency validation (fixed):** added DZD (Algerian Dinar, 2dp) to `CURRENCIES` and enforced the supported list in the organization-creation service (and API schema), not just by format or frontend. Unsupported codes are rejected with the supported list; DZD organizations create and operate normally.
+5. Added the required product-limitation disclosures (bank CSV-only, HMAC provider adapter, single currency/no FX, single PostgreSQL primary/no HA, no MFA/SSO/password reset, tamper-evident-not-immutable audit, no independent penetration test/certification, no period close/tax compliance) as a table in FINAL-REPORT §12, updated the report date to 2026-12-14, and recorded GitHub Actions CI status (run #2, `dc2e0f1`, passing).
 
 ## 4. Key engineering decisions (summary)
 

@@ -1,14 +1,14 @@
 ﻿
 Running 7 tests using 1 worker
 
-  ظ£ô  1 [chromium] ظ║ tests\e2e\journey.spec.ts:19:1 ظ║ unauthenticated visitors are redirected and the seeded overview is real (23.5s)
-  ظ£ô  2 [chromium] ظ║ tests\e2e\journey.spec.ts:44:1 ظ║ creates a customer, issues an invoice, records and applies a payment (7.1s)
-  ظ£ô  3 [chromium] ظ║ tests\e2e\journey.spec.ts:89:1 ظ║ imports a statement with preview and reconciles an exact candidate (4.9s)
-  ظ£ô  4 [chromium] ظ║ tests\e2e\journey.spec.ts:135:1 ظ║ moves an exception through review and records the history (2.8s)
-  ظ£ô  5 [chromium] ظ║ tests\e2e\journey.spec.ts:155:1 ظ║ reports, audit chain and settings are computed from persisted data (3.6s)
-node.exe : [WebServer] {"ts":"2026-12-14T21:12:35.998Z","level":"warn","msg":"api request failed","requestId":"req_p8pv
-vej8rczpb33f","method":"GET","path":"/api/v1/invoices/inv_9kkj5ebvv1k1yg0n","status":404,"ms":25,"code":"not_found","me
-ssage":"Invoice not found"}
+  ظ£ô  1 [chromium] ظ║ tests\e2e\journey.spec.ts:19:1 ظ║ unauthenticated visitors are redirected and the seeded overview is real (18.2s)
+  ظ£ô  2 [chromium] ظ║ tests\e2e\journey.spec.ts:44:1 ظ║ creates a customer, issues an invoice, records and applies a payment (8.6s)
+  ظ£ô  3 [chromium] ظ║ tests\e2e\journey.spec.ts:89:1 ظ║ imports a statement with preview and reconciles an exact candidate (5.6s)
+  ظ£ô  4 [chromium] ظ║ tests\e2e\journey.spec.ts:135:1 ظ║ moves an exception through review and records the history (3.8s)
+  ظ£ô  5 [chromium] ظ║ tests\e2e\journey.spec.ts:155:1 ظ║ reports, audit chain and settings are computed from persisted data (3.0s)
+node.exe : [WebServer] {"ts":"2026-12-14T21:44:10.644Z","level":"warn","msg":"api request failed","requestId":"req_8rkh
+y3yxdsm6etxa","method":"GET","path":"/api/v1/invoices/inv_81xm6k79c6jpdcmf","status":404,"ms":7,"code":"not_found","mes
+sage":"Invoice not found"}
 At line:1 char:1
 + & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
 + ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -18,4 +18,4 @@ At line:1 char:1
   ظ£ô  6 [chromium] ظ║ tests\e2e\journey.spec.ts:177:1 ظ║ viewer is read-only and another tenant cannot read Northwind data (4.2s)
   ظ£ô  7 [chromium] ظ║ tests\e2e\journey.spec.ts:205:1 ظ║ responsive layout remains usable on a narrow viewport (2.1s)
 
-  7 passed (2.0m)
+  7 passed (1.8m)

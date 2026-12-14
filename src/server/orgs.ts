@@ -5,6 +5,7 @@ import type { Role } from "@/lib/rbac";
 import { requireCapability, type ServiceActor } from "@/lib/actor";
 import { recordAudit } from "@/server/audit";
 import { hashPassword } from "@/lib/password";
+import { CURRENCIES, isSupportedCurrency } from "@/lib/money";
 
 export const CHART_OF_ACCOUNTS = [
   { code: "1000", name: "Cash and Bank", type: "asset", normal: "debit" },
@@ -122,6 +123,11 @@ export async function createOrganization(
   if (name.length < 2) throw validation("Organization name is too short");
   const currency = input.baseCurrency.trim().toUpperCase();
   if (!/^[A-Z]{3}$/.test(currency)) throw validation("Currency must be a 3-letter ISO code");
+  if (!isSupportedCurrency(currency)) {
+    throw validation(
+      `Unsupported functional currency "${currency}". Supported currencies: ${Object.keys(CURRENCIES).join(", ")}`,
+    );
+  }
   const id = newId("org");
   const now = nowIso();
 

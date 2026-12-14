@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isSupportedCurrency } from "@/lib/money";
 
 const isoDate = z
   .string()
@@ -13,7 +14,13 @@ export const loginSchema = z.object({
 
 export const orgCreateSchema = z.object({
   name: z.string().trim().min(2).max(120),
-  baseCurrency: z.string().trim().length(3),
+  baseCurrency: z
+    .string()
+    .trim()
+    .length(3)
+    .refine((value) => isSupportedCurrency(value), {
+      message: "Unsupported currency. Use a supported 3-letter ISO code (e.g. USD, EUR, DZD)",
+    }),
   timezone: z.string().trim().max(60).optional(),
   invoicePrefix: z.string().trim().max(8).optional(),
 });
@@ -106,7 +113,9 @@ export const reconcileSchema = z.object({
     .max(10),
   notes: optionalText,
   acknowledgeDuplicate: z.boolean().optional(),
-  origin: z.enum(["manual", "auto"]).optional(),
+  // No `origin` field: the source of a confirmation is decided inside the
+  // service ("manual" for this endpoint; only the internal auto-reconcile
+  // path may record "auto"), so callers cannot spoof an automatic origin.
 });
 
 export const rejectMatchSchema = z.object({

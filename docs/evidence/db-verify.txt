@@ -14,7 +14,7 @@ PASS  A statement transaction has at most one confirmed reconciliation ظ¤ 0 
 PASS  Confirmed reconciliation matches reference payments in the same organization ظ¤ 0 violation(s)
 PASS  Matched statement transactions have a confirmed reconciliation ظ¤ 0 violation(s)
 PASS  Customers are never cross-tenant on invoices ظ¤ 0 violation(s)
-PASS  Audit hash chain intact ظ¤ Northwind Studio ظ¤ 135 events
+PASS  Audit hash chain intact ظ¤ Northwind Studio ظ¤ 137 events
 PASS  Audit hash chain intact ظ¤ Harbor Logistics ظ¤ 4 events
 PASS  Trial balance debits equal credits ظ¤ 10523490 debit / 10523490 credit
 

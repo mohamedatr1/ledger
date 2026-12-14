@@ -133,7 +133,7 @@ Score:
 | payment already partly reconciled | −5 |
 | duplicate statement fingerprint | −20 |
 
-Candidates below 30 are hidden; the top 10 are shown. Auto-match (off by default) requires exact amount, exact reference, within tolerance, score ≥ the configured threshold, a ≥10 point margin, and no duplicate suspicion. Split matching is human-only.
+Candidates below 30 are hidden; the top 10 are shown. Auto-match (off by default) requires exact amount, exact reference, within tolerance, score ≥ the configured threshold, a ≥10 point margin, and no duplicate suspicion. “Exact reference” means the statement reference field equals the payment reference/external id; a reference appearing only in the description scores as evidence but is not exact and cannot auto-match. Split matching is human-only.
 
 Confirmation requires the match amounts to sum exactly to the statement amount and the payment's remaining reconcilable capacity. One confirmed reconciliation per statement transaction is enforced by a partial unique index.
 

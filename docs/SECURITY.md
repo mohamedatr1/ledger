@@ -121,6 +121,9 @@ Two read-only reviews (architecture/code and security) were performed against th
 | 18 | Rate-limit map bounded only by opportunistic pruning | Low | **Residual** | Single-instance memory; monitor; use external limiter in production |
 | 19 | Health/error detail leakage | Low | **Fixed** | Minimal public health; no raw DB error; internal token for detail |
 | 20 | Genuine identical statement rows are always treated as duplicates | Low | **Documented** | Conservative by design; requires review/override outside current UI |
+| 21 | Reconciliation origin spoofable via API (`origin: "auto"` in request) | Medium | **Fixed** | `origin` removed from `reconcileSchema` and the public service signature; origin is internal (manual via API, `auto` only from `autoReconcile`), also recorded in audit metadata |
+| 22 | Recorded confirmation score used original payment amount instead of still-available balance | Medium | **Fixed** | Confirmation scoring now uses actual refunded/reconciled balances (and real method/source/external id); regression test asserts recorded score equals the candidate score shown |
+| 23 | Organization could be created in an unsupported currency (format-only check) | Medium | **Fixed** | Service-layer validation against the supported currency list in `money.ts` (now including DZD); API schema also refines; tests cover rejection and DZD acceptance |
 
 ## Verified sound
 

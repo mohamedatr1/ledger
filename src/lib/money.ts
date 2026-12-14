@@ -32,6 +32,7 @@ export const CURRENCIES: Record<string, CurrencySpec> = {
   INR: { code: "INR", exponent: 2, name: "Indian Rupee" },
   AED: { code: "AED", exponent: 2, name: "UAE Dirham" },
   SAR: { code: "SAR", exponent: 2, name: "Saudi Riyal" },
+  DZD: { code: "DZD", exponent: 2, name: "Algerian Dinar" },
 };
 
 export function currencySpec(code: string): CurrencySpec {

@@ -73,6 +73,23 @@ describe("tenant isolation", () => {
     ).rejects.toThrow(/tenant_mismatch/i);
   });
 
+  it("rejects unsupported functional currencies and accepts DZD at the service layer", async () => {
+    await expect(
+      createOrganization(
+        { name: "Unsupported Currency Org", baseCurrency: "XXX" },
+        ctx.user.id,
+        ctx.user.name,
+      ),
+    ).rejects.toThrow(/unsupported/i);
+
+    const dzd = await createOrganization(
+      { name: "Algiers Demo Org", baseCurrency: "dzd" },
+      ctx.user.id,
+      ctx.user.name,
+    );
+    expect(dzd.base_currency).toBe("DZD");
+  });
+
   it("does not allow a user to create records in an organization they do not belong to", async () => {
     const created = await createCustomer(ctx.actor, { name: "Only In A" });
     expect(created.org_id).toBe(ctx.organization.id);

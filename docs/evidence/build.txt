@@ -4,21 +4,20 @@
 
 ظû▓ Next.js 16.4.6 (Turbopack)
 - Environments: .env.local
-ظ£ô Running next.config.ts took 91ms
+ظ£ô Running next.config.ts took 139ms
 - Experiments (use with caution):
   ┬╖ cpus: 1
 
   Creating an optimized production build ...
-ظ£ô Compiled successfully in 38.2s
+ظ£ô Compiled successfully in 25.5s
   Running TypeScript ...
-ظ£ô Finished filesystem cache database compaction in 13.1s
-  Finished TypeScript in 50s ...
+  Finished TypeScript in 13.0s ...
   Collecting page data using 1 worker ...
   Generating static pages using 1 worker (0/30) ...
   Generating static pages using 1 worker (7/30) 
   Generating static pages using 1 worker (14/30) 
   Generating static pages using 1 worker (22/30) 
-ظ£ô Generating static pages using 1 worker (30/30) in 375ms
+ظ£ô Generating static pages using 1 worker (30/30) in 481ms
   Finalizing page optimization ...
 
 Route (app)

@@ -1,6 +1,6 @@
 # Ledger — Final Engineering Report
 
-Date: 2026-12-02
+Date: 2026-12-14
 Deliverable: a working, multi-tenant financial operations and reconciliation platform running on PostgreSQL, built and verified locally.
 
 > **Status:** demonstration-grade engineering deliverable. The core financial workflows run end to end and are covered by automated tests. It is **not** certified accounting software and **not** production-ready without the hardening listed in §12.
@@ -13,7 +13,7 @@ The product covers the assignment's major domains: organization/role access, cus
 
 The database was migrated from the original SQLite implementation to PostgreSQL at the delivery requirement. The migration replaced the synchronous driver with an async `pg` pool, rewrote the schema and triggers in PostgreSQL SQL/PL/pgSQL, preserved the serialised-write safety model with a transaction-scoped advisory lock, and re-ran the complete verification suite against real PostgreSQL.
 
-Verification at the final state: strict TypeScript clean; **71/71** Vitest tests passed against PostgreSQL; **7/7** Playwright browser journeys passed against a production build; **15/15** database invariant and audit-chain checks passed; production build succeeded; `npm audit --omit=dev` reported no vulnerabilities; performance baselined on a 20 MB PostgreSQL dataset. Evidence and limitations are in §10–§16.
+Verification at the final state: strict TypeScript clean; **82/82** Vitest tests passed against PostgreSQL; **7/7** Playwright browser journeys passed against a production build; GitHub Actions `ci` run #2 (commit `dc2e0f1`) passed both jobs; **15/15** database invariant and audit-chain checks passed; production build succeeded; `npm audit --omit=dev` reported no vulnerabilities; performance baselined on a 20 MB PostgreSQL dataset. Evidence and limitations are in §10–§16.
 
 The main engineering result is not the surface area but the integrity model: exact money, transactional writes, database-level refusal of invalid financial states, explainable reconciliation rather than score-as-proof, explicit reversal instead of editing history, tenant isolation in both queries and triggers, and an audit chain written atomically with each change.
 
@@ -146,7 +146,7 @@ Highlights:
 - JSON body streaming cap (2 MB) and 5 MB/5,000-row import limits.
 - Production hides demo credentials; seeding demo users in production is refused unless explicitly allowed.
 
-Two independent read-only reviews (architecture/code and security) were run against the original implementation. Real findings were fixed: tenant-bound webhook authentication, audit metadata hashing, irreversible credit adjustments, owner-role escalation, refund/reconciliation inconsistency, currency formatting in forms, duplicate acknowledgement on splits, assignee clearing, capability consistency, dashboard/settings leakage, cancelled-import retry, and production demo exposure. The PostgreSQL migration did not add new external interfaces; the migrated implementation was re-tested but not subjected to a third independent review. Residual risks (period lock, MFA/password reset, external audit anchoring, per-process rate limiting, multipart proxy limits, identical-row dedupe conservatism) are documented, not hidden.
+Two independent read-only reviews (architecture/code and security) were run against the original implementation. Real findings were fixed: tenant-bound webhook authentication, audit metadata hashing, irreversible credit adjustments, owner-role escalation, refund/reconciliation inconsistency, currency formatting in forms, duplicate acknowledgement on splits, assignee clearing, capability consistency, dashboard/settings leakage, cancelled-import retry, production demo exposure, reconciliation-origin spoofing via the API (`origin` removed from public input; only the internal auto-reconcile path can record `auto`), confirmation scores recomputed on the original payment amount instead of the still-available balance, and organizations creatable in unsupported currencies (service-layer validation now enforces the supported list, including DZD). The PostgreSQL migration did not add new external interfaces; the migrated implementation was re-tested but not subjected to a third independent review. Residual risks (period lock, MFA/password reset, external audit anchoring, per-process rate limiting, multipart proxy limits, identical-row dedupe conservatism) are documented, not hidden.
 
 ## 10. Test strategy and actual results
 
@@ -157,12 +157,13 @@ Layers: money/domain units, database integration against real PostgreSQL (`ledge
 | Command | Result | Evidence |
 | --- | --- | --- |
 | `npm run typecheck` | 0 errors | `docs/evidence/typecheck.txt` |
-| `npx vitest run` | 11 files, **71 tests passed** (56.24s) | `docs/evidence/vitest.txt` |
+| `npx vitest run` | 11 files, **82 tests passed** (58.85s) | `docs/evidence/vitest.txt` |
 | `npm run build` | success | `docs/evidence/build.txt` |
 | `npm run db:verify` | **15/15 checks** | `docs/evidence/db-verify.txt` |
-| `npx playwright test` | **7/7 journeys** (2.0m) | `docs/evidence/playwright.txt` |
+| `npx playwright test` | **7/7 journeys** (1.8m) | `docs/evidence/playwright.txt` |
 | `npm audit --omit=dev` | 0 production vulnerabilities | `docs/evidence/npm-audit.txt` |
 | `npm run bench` | completed (PostgreSQL 16.9) | `docs/evidence/bench.txt` |
+| GitHub Actions `ci` #2 (`dc2e0f1`) | **verify + e2e jobs passed** (run #1 failed on an e2e `db:create` port default; fixed by deriving sibling databases from `DATABASE_URL`) | https://github.com/mohamedatr1/ledger/actions |
 
 The eight required scenarios are mapped to concrete tests in [TESTING.md](TESTING.md). The two-process race test proves competing allocations cannot both commit against PostgreSQL. Failure tests prove a rejected allocation/import leaves no journal/audit/outbox partial state. E2E proves the real browser→server→DB journeys, not just handler calls.
 
@@ -187,6 +188,19 @@ Environment: Windows 11, Intel i5-8350U (8 logical cores), 7.9 GB RAM, Node 24.1
 The write p95 is materially better than the SQLite baseline because the local portable PostgreSQL cluster is configured with `fsync=off`; this is not a production durability configuration. Reads remain millisecond-scale on a 20 MB dataset. An earlier benchmark run without refreshed planner statistics showed 150—490 ms on balance-view queries; `ANALYZE` after synthetic bulk load removed the bad plan, which is why the bench script now refreshes statistics before measuring. Audit verification is linear in events and needs checkpoints at large history sizes. No concurrency throughput or memory profile was measured. UI/HTTP adds render/network latency not included here.
 
 ## 12. Known limitations and unresolved risks
+
+**Required disclosures**
+
+| Domain | Current status |
+| --- | --- |
+| Bank integration | CSV-based only; no direct bank connectivity |
+| Payment provider | HMAC webhook adapter; no live integration with providers |
+| Currencies | Single base currency per organization (supported list enforced in the service layer, including DZD); no FX support |
+| Infrastructure | Single PostgreSQL primary instance; no high availability (HA) or automated failover |
+| Security | No MFA, SSO, or password reset functionality |
+| Audit | Tamper-evident, but not immutable against a database administrator with access to the keys |
+| Security review | No independent penetration testing or security certification |
+| Accounting | No support for closing accounting periods or tax compliance/certification |
 
 **Deliberate scope / product limits**
 - Single functional currency; no FX/revaluation. Foreign documents are rejected.
@@ -259,7 +273,7 @@ Additional manual smoke: `npm start` (port 3000/3100), `GET /api/health`, sign-i
 - Exceptions with ownership/status/comments/resolution.
 - Reports from persisted data; audit chain; outbox; health; structured logs; create/migrate/reset/seed/verify scripts.
 - PostgreSQL schema/triggers, async services, pooled transactions and savepoints.
-- 71 automated tests and 7 E2E journeys against PostgreSQL; migrations from a clean database; documentation.
+- 82 automated tests and 7 E2E journeys against PostgreSQL; migrations from a clean database; documentation.
 
 **Partial / constrained**
 - Provider integration: local HMAC adapter only; no live provider. Bank integration: CSV only.
