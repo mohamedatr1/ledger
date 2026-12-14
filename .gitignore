@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+coverage/
+.pg/
+data/
+test-results/
+playwright-report/
+.playwright/
+*.log
+.env
+.env.local
+.DS_Store
+tsconfig.tsbuildinfo

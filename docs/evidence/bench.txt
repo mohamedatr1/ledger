@@ -1,0 +1,150 @@
+﻿
+> ledger@1.0.0 bench
+> tsx scripts/bench.ts
+
+{
+  "generatedAt": "2026-12-14T20:17:21.562Z",
+  "environment": {
+    "node": "v24.14.1",
+    "platform": "win32 10.0.26300",
+    "arch": "x64",
+    "cpu": "Intel(R) Core(TM) i5-8350U CPU @ 1.70GHz",
+    "cores": 8,
+    "memoryGb": 7.9,
+    "database": "PostgreSQL 16.9, compiled by Visual C++ build 1943, 64-bit",
+    "databaseSize": "20 MB",
+    "dbEngine": "PostgreSQL, connection pool, serialized write transactions"
+  },
+  "dataset": {
+    "organizations": 1,
+    "customers": 120,
+    "invoices": 800,
+    "payments": 621,
+    "allocations": 500,
+    "journals": 1921,
+    "journalLines": 4042,
+    "statementTransactions": 3000,
+    "exceptions": 200,
+    "auditEvents": 2242
+  },
+  "notes": [
+    "Single-process, warm-cache measurements including database access.",
+    "Read iterations: 25 unless stated; three warm-up runs discarded.",
+    "Writes are sequential; each includes one journal, audit event, outbox event and commit.",
+    "Not a concurrency or network benchmark; HTTP/UI latency is additional."
+  ],
+  "reads": [
+    {
+      "name": "dashboard",
+      "iterations": 25,
+      "p50ms": 29.99,
+      "p95ms": 44.77,
+      "maxMs": 46.4,
+      "minMs": 22.9
+    },
+    {
+      "name": "invoice list ┬╖ page 1",
+      "iterations": 25,
+      "p50ms": 4.6,
+      "p95ms": 5.12,
+      "maxMs": 5.59,
+      "minMs": 4.41
+    },
+    {
+      "name": "customer list ┬╖ page 1",
+      "iterations": 25,
+      "p50ms": 9.93,
+      "p95ms": 14.88,
+      "maxMs": 16,
+      "minMs": 8.66
+    },
+    {
+      "name": "payment list ┬╖ page 1",
+      "iterations": 25,
+      "p50ms": 6.56,
+      "p95ms": 7.9,
+      "maxMs": 9.03,
+      "minMs": 6.05
+    },
+    {
+      "name": "statement queue ┬╖ page 1",
+      "iterations": 25,
+      "p50ms": 17.73,
+      "p95ms": 20.08,
+      "maxMs": 21.45,
+      "minMs": 16.62
+    },
+    {
+      "name": "reconciliation candidates",
+      "iterations": 15,
+      "p50ms": 12.85,
+      "p95ms": 13.69,
+      "maxMs": 13.69,
+      "minMs": 12.55
+    },
+    {
+      "name": "reconciliation summary",
+      "iterations": 25,
+      "p50ms": 2.94,
+      "p95ms": 4.14,
+      "maxMs": 4.73,
+      "minMs": 2.71
+    },
+    {
+      "name": "collections ┬╖ 90 days",
+      "iterations": 25,
+      "p50ms": 1.1,
+      "p95ms": 1.27,
+      "maxMs": 1.97,
+      "minMs": 1.03
+    },
+    {
+      "name": "aging report",
+      "iterations": 25,
+      "p50ms": 2.37,
+      "p95ms": 2.51,
+      "maxMs": 2.63,
+      "minMs": 2.21
+    },
+    {
+      "name": "trial balance",
+      "iterations": 25,
+      "p50ms": 5.79,
+      "p95ms": 6.58,
+      "maxMs": 7.01,
+      "minMs": 5.5
+    },
+    {
+      "name": "exception queue ┬╖ page 1",
+      "iterations": 25,
+      "p50ms": 2.53,
+      "p95ms": 2.79,
+      "maxMs": 2.82,
+      "minMs": 2.31
+    },
+    {
+      "name": "report payload ┬╖ collections",
+      "iterations": 25,
+      "p50ms": 1.68,
+      "p95ms": 1.96,
+      "maxMs": 2.13,
+      "minMs": 1.6
+    },
+    {
+      "name": "audit chain verification",
+      "iterations": 5,
+      "p50ms": 32.14,
+      "p95ms": 39.46,
+      "maxMs": 39.46,
+      "minMs": 31.75
+    }
+  ],
+  "write": {
+    "name": "record payment (write + journal + audit + outbox)",
+    "iterations": 20,
+    "p50ms": 4.52,
+    "p95ms": 5.84,
+    "maxMs": 11.63,
+    "minMs": 3.99
+  }
+}

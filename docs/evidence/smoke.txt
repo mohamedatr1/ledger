@@ -1,0 +1,2 @@
+﻿Public:   {"status":"ok","service":"ledger","version":"1.0.0","database":{"integrity":"ok"},"time":"2026-12-14T20:17:58.881Z"}
+Internal: {"status":"ok","service":"ledger","version":"1.0.0","database":{"engine":"postgresql","integrity":"ok","migrations":1,"schemaVersion":1},"outboxBacklog":0,"time":"2026-12-14T20:17:58.962Z"}

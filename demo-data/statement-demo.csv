@@ -1,0 +1,6 @@
+Date,Description,Amount,Reference,Counterparty
+2026-12-10,"Demo studio retainer",1250.00,DEMO-9001,Northstar Clinics
+2026-12-11,"Demo unmatched transfer",480.00,DEMO-9002,Unknown Payer
+2026-12-12,"Demo card payout",620.00,DEMO-9003,
+2026-12-13,"Monthly account fee",-12.50,,Northwind Bank
+2026-12-14,"Demo duplicate check",480.00,DEMO-9002,Unknown Payer

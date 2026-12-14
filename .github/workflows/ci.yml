@@ -1,0 +1,86 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ledger
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres@127.0.0.1:5433/ledger
+      TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5433/ledger_test
+      E2E_DATABASE_URL: postgresql://postgres@127.0.0.1:5433/ledger_e2e
+      BENCH_DATABASE_URL: postgresql://postgres@127.0.0.1:5433/ledger_bench
+      LEDGER_AUDIT_KEY: ci-audit-key
+      LEDGER_INTERNAL_TOKEN: ci-internal-token
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Create PostgreSQL databases
+        run: npm run db:create
+      - name: Migrate and seed
+        run: |
+          npm run db:migrate
+          npm run db:seed
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run db:verify
+      - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: verify
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ledger
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres@127.0.0.1:5433/ledger
+      E2E_DATABASE_URL: postgresql://postgres@127.0.0.1:5433/ledger_e2e
+      LEDGER_AUDIT_KEY: ci-audit-key
+      LEDGER_INTERNAL_TOKEN: ci-internal-token
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Create PostgreSQL databases
+        run: npm run db:create
+      - run: npx playwright install --with-deps chromium
+      - name: Browser journeys
+        run: npx playwright test

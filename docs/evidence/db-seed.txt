@@ -1,0 +1,9 @@
+﻿
+> ledger@1.0.0 db:seed
+> tsx scripts/seed.ts
+
+Seeded Ledger demo data.
+Users: ada@northwind.test (owner), marcus@northwind.test (controller),
+       priya@northwind.test (analyst), tom@northwind.test (viewer)
+       sofia@harbor.test (owner, separate organization)
+Password for all demo users: ledger-demo-2026

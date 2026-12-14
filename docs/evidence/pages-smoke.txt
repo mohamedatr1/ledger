@@ -1,0 +1,13 @@
+﻿200 / - The state of the books
+200 /customers - Customers
+200 /invoices - Invoices & obligations
+200 /payments - Payments
+200 /imports - Bank statement imports
+200 /reconciliation - Reconciliation workbench
+200 /exceptions - Exceptions & review
+200 /reports - Reports
+200 /reports?report=trial-balance - Reports
+200 /audit - Audit history
+200 /settings - Settings
+200 /organizations - Organizations
+runtime errors: none

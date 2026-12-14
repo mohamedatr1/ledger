@@ -1,0 +1,98 @@
+﻿
+> ledger@1.0.0 build
+> node scripts/build.mjs
+
+ظû▓ Next.js 16.4.6 (Turbopack)
+- Environments: .env.local
+ظ£ô Running next.config.ts took 91ms
+- Experiments (use with caution):
+  ┬╖ cpus: 1
+
+  Creating an optimized production build ...
+ظ£ô Compiled successfully in 38.2s
+  Running TypeScript ...
+ظ£ô Finished filesystem cache database compaction in 13.1s
+  Finished TypeScript in 50s ...
+  Collecting page data using 1 worker ...
+  Generating static pages using 1 worker (0/30) ...
+  Generating static pages using 1 worker (7/30) 
+  Generating static pages using 1 worker (14/30) 
+  Generating static pages using 1 worker (22/30) 
+ظ£ô Generating static pages using 1 worker (30/30) in 375ms
+  Finalizing page optimization ...
+
+Route (app)
+ظ¤î ╞ْ /
+ظ¤£ ظùï /_not-found
+ظ¤£ ╞ْ /accounts
+ظ¤£ ╞ْ /api/health
+ظ¤£ ╞ْ /api/internal/outbox
+ظ¤£ ╞ْ /api/runner/[...path]
+ظ¤£ ╞ْ /api/v1/adjustments/[id]/reverse
+ظ¤£ ╞ْ /api/v1/allocations/[id]/reverse
+ظ¤£ ╞ْ /api/v1/audit
+ظ¤£ ╞ْ /api/v1/audit/verify
+ظ¤£ ╞ْ /api/v1/auth/login
+ظ¤£ ╞ْ /api/v1/auth/logout
+ظ¤£ ╞ْ /api/v1/auth/me
+ظ¤£ ╞ْ /api/v1/customers
+ظ¤£ ╞ْ /api/v1/customers/[id]
+ظ¤£ ╞ْ /api/v1/exceptions
+ظ¤£ ╞ْ /api/v1/exceptions/[id]
+ظ¤£ ╞ْ /api/v1/exceptions/[id]/comments
+ظ¤£ ╞ْ /api/v1/imports
+ظ¤£ ╞ْ /api/v1/imports/[id]
+ظ¤£ ╞ْ /api/v1/imports/[id]/cancel
+ظ¤£ ╞ْ /api/v1/imports/[id]/confirm
+ظ¤£ ╞ْ /api/v1/imports/[id]/remap
+ظ¤£ ╞ْ /api/v1/invoices
+ظ¤£ ╞ْ /api/v1/invoices/[id]
+ظ¤£ ╞ْ /api/v1/invoices/[id]/adjust
+ظ¤£ ╞ْ /api/v1/invoices/[id]/cancel
+ظ¤£ ╞ْ /api/v1/invoices/[id]/issue
+ظ¤£ ╞ْ /api/v1/members
+ظ¤£ ╞ْ /api/v1/members/[id]
+ظ¤£ ╞ْ /api/v1/organizations
+ظ¤£ ╞ْ /api/v1/payments
+ظ¤£ ╞ْ /api/v1/payments/[id]
+ظ¤£ ╞ْ /api/v1/payments/[id]/allocate
+ظ¤£ ╞ْ /api/v1/payments/[id]/refund
+ظ¤£ ╞ْ /api/v1/payments/[id]/reverse
+ظ¤£ ╞ْ /api/v1/reconciliation/auto
+ظ¤£ ╞ْ /api/v1/reconciliation/confirm
+ظ¤£ ╞ْ /api/v1/reconciliation/record-payment
+ظ¤£ ╞ْ /api/v1/reconciliation/reject
+ظ¤£ ╞ْ /api/v1/reconciliation/statements
+ظ¤£ ╞ْ /api/v1/reconciliation/unreconcile
+ظ¤£ ╞ْ /api/v1/reports/[key]
+ظ¤£ ╞ْ /api/v1/session/org
+ظ¤£ ╞ْ /api/v1/settings
+ظ¤£ ╞ْ /api/v1/settings/webhook-secret
+ظ¤£ ╞ْ /api/v1/webhooks/payments/[orgSlug]
+ظ¤£ ╞ْ /audit
+ظ¤£ ╞ْ /customers
+ظ¤£ ╞ْ /customers/[id]
+ظ¤£ ╞ْ /customers/[id]/edit
+ظ¤£ ╞ْ /customers/new
+ظ¤£ ╞ْ /exceptions
+ظ¤£ ╞ْ /exceptions/[id]
+ظ¤£ ╞ْ /exceptions/new
+ظ¤£ ╞ْ /imports
+ظ¤£ ╞ْ /imports/[id]
+ظ¤£ ╞ْ /imports/new
+ظ¤£ ╞ْ /invoices
+ظ¤£ ╞ْ /invoices/[id]
+ظ¤£ ╞ْ /invoices/new
+ظ¤£ ╞ْ /login
+ظ¤£ ╞ْ /organizations
+ظ¤£ ╞ْ /payments
+ظ¤£ ╞ْ /payments/[id]
+ظ¤£ ╞ْ /payments/new
+ظ¤£ ╞ْ /reconciliation
+ظ¤£ ╞ْ /reports
+ظ¤¤ ╞ْ /settings
+
+
+ظùï  (Static)   prerendered as static content
+╞ْ  (Dynamic)  server-rendered on demand
+
