@@ -11,8 +11,20 @@ try {
 } catch {
   // optional
 }
+function siblingDatabaseUrl(base: string | undefined, database: string): string {
+  if (!base) return `postgresql://postgres@127.0.0.1:55432/${database}`;
+  try {
+    const parsed = new URL(base);
+    parsed.pathname = `/${database}`;
+    return parsed.toString();
+  } catch {
+    return `postgresql://postgres@127.0.0.1:55432/${database}`;
+  }
+}
+
 process.env.DATABASE_URL =
-  process.env.BENCH_DATABASE_URL || "postgresql://postgres@127.0.0.1:55432/ledger_bench";
+  process.env.BENCH_DATABASE_URL ||
+  siblingDatabaseUrl(process.env.DATABASE_URL, "ledger_bench");
 process.env.LEDGER_AUDIT_KEY = process.env.LEDGER_AUDIT_KEY || "bench-audit-key";
 
 import { closeDb, getDb, nowIso, resetDatabase, transaction } from "@/db";

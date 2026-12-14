@@ -1,5 +1,16 @@
 import { defineConfig, devices } from "@playwright/test";
 
+function siblingDatabaseUrl(base: string | undefined, database: string): string {
+  if (!base) return `postgresql://postgres@127.0.0.1:55432/${database}`;
+  try {
+    const parsed = new URL(base);
+    parsed.pathname = `/${database}`;
+    return parsed.toString();
+  } catch {
+    return `postgresql://postgres@127.0.0.1:55432/${database}`;
+  }
+}
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: false,
@@ -27,7 +38,8 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       DATABASE_URL:
-        process.env.E2E_DATABASE_URL || "postgresql://postgres@127.0.0.1:55432/ledger_e2e",
+        process.env.E2E_DATABASE_URL ||
+        siblingDatabaseUrl(process.env.DATABASE_URL, "ledger_e2e"),
       LEDGER_AUDIT_KEY: "e2e-audit-key",
       LEDGER_DEMO_MODE: "true",
       LEDGER_INTERNAL_TOKEN: "e2e-internal-token",

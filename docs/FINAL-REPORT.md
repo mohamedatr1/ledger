@@ -157,7 +157,7 @@ Layers: money/domain units, database integration against real PostgreSQL (`ledge
 | Command | Result | Evidence |
 | --- | --- | --- |
 | `npm run typecheck` | 0 errors | `docs/evidence/typecheck.txt` |
-| `npx vitest run` | 11 files, **71 tests passed** (54.77s) | `docs/evidence/vitest.txt` |
+| `npx vitest run` | 11 files, **71 tests passed** (56.24s) | `docs/evidence/vitest.txt` |
 | `npm run build` | success | `docs/evidence/build.txt` |
 | `npm run db:verify` | **15/15 checks** | `docs/evidence/db-verify.txt` |
 | `npx playwright test` | **7/7 journeys** (2.0m) | `docs/evidence/playwright.txt` |

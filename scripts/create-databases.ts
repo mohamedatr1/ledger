@@ -20,6 +20,12 @@ function adminConnectionString(url: string): string {
   return parsed.toString();
 }
 
+function withDatabase(url: string, database: string): string {
+  const parsed = new URL(url);
+  parsed.pathname = `/${database}`;
+  return parsed.toString();
+}
+
 async function main() {
   try {
     process.loadEnvFile?.(".env.local");
@@ -27,22 +33,29 @@ async function main() {
     // optional
   }
 
+  // Sibling databases default to the same server as DATABASE_URL (same
+  // host, port and credentials, different database name). Hard-coding a
+  // local port here breaks CI, where only DATABASE_URL is pointed at the
+  // service container; explicit TEST_/E2E_/BENCH_ URLs still win.
+  const developmentUrl =
+    process.env.DATABASE_URL || "postgresql://postgres@127.0.0.1:55432/ledger";
+
   const targets: Target[] = [
     {
       label: "development",
-      url: process.env.DATABASE_URL || "postgresql://postgres@127.0.0.1:55432/ledger",
+      url: developmentUrl,
     },
     {
       label: "test",
-      url: process.env.TEST_DATABASE_URL || "postgresql://postgres@127.0.0.1:55432/ledger_test",
+      url: process.env.TEST_DATABASE_URL || withDatabase(developmentUrl, "ledger_test"),
     },
     {
       label: "e2e",
-      url: process.env.E2E_DATABASE_URL || "postgresql://postgres@127.0.0.1:55432/ledger_e2e",
+      url: process.env.E2E_DATABASE_URL || withDatabase(developmentUrl, "ledger_e2e"),
     },
     {
       label: "benchmark",
-      url: process.env.BENCH_DATABASE_URL || "postgresql://postgres@127.0.0.1:55432/ledger_bench",
+      url: process.env.BENCH_DATABASE_URL || withDatabase(developmentUrl, "ledger_bench"),
     },
   ];
 

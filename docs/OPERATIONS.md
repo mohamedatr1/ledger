@@ -19,7 +19,7 @@ This workspace keeps a portable PostgreSQL 16.9 cluster under `D:\Ledger\.pg` (g
 & 'D:\Ledger\.pg\pgsql\bin\pg_ctl.exe' stop -D 'D:\Ledger\.pg\data' -m fast
 ```
 
-If port 55432 is occupied, choose another free port and update `DATABASE_URL`, `TEST_DATABASE_URL`, `E2E_DATABASE_URL`, `BENCH_DATABASE_URL` and the defaults in `src/db/index.ts`, `tests/setup.ts`, `playwright.config.ts`, `scripts/create-databases.ts`, `scripts/bench.ts` and `scripts/migrate.ts`.
+If port 55432 is occupied, choose another free port and update `DATABASE_URL` in `.env.local`; the test, E2E and benchmark databases default to sibling databases on the same server (`TEST_DATABASE_URL`, `E2E_DATABASE_URL` and `BENCH_DATABASE_URL` only when overriding).
 
 ## Configuration
 

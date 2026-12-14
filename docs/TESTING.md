@@ -39,7 +39,7 @@ For a PostgreSQL server not on the default local port, set `TEST_DATABASE_URL`, 
 | Command | Result |
 | --- | --- |
 | `npx tsc --noEmit` | **0 errors** (strict) |
-| `npx vitest run` | **11 files, 71 tests passed** in 54.77s wall time |
+| `npx vitest run` | **11 files, 71 tests passed** in 56.24s wall time |
 | `npx playwright test` | **7/7 journeys passed**, Chromium, production build on :3100 (2.0m) |
 | `npm run db:verify` | **15/15 checks passed** on seeded demo data |
 | `npm run build` | **success**, TypeScript clean |
