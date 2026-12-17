@@ -45,13 +45,6 @@ npm run dev
 
 Open http://localhost:3000.
 
-The example connection string targets a local PostgreSQL on **port 55432** because this workspace uses a portable PostgreSQL 16.9 cluster (the pre-installed service was incomplete, and other local PostgreSQL instances now occupy ports 5433/5434). If the cluster is stopped after a reboot, start it with:
-
-```powershell
-& 'D:\Ledger\.pg\pgsql\bin\pg_ctl.exe' start -D 'D:\Ledger\.pg\data' -l 'D:\Ledger\.pg\pg.log' -o '"-p 55432"'
-```
-
-On a standard installation using port 5432, change `DATABASE_URL` and set `TEST_DATABASE_URL`, `E2E_DATABASE_URL`, and `BENCH_DATABASE_URL` to matching sibling databases before running the test suites.
 
 ### Demo accounts
 
