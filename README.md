@@ -120,6 +120,6 @@ docs/                     architecture, ADRs, API, security, operations, testing
 - **Not production-ready without hardening**: password reset, 2FA, managed secrets, off-host backups, external rate limiting/monitoring, and an independent accounting review are out of scope.
 - Reports use **inclusive UTC calendar dates**; organization timezone is informational.
 
-## License / use
+## use
 
-Private engineering deliverable. Demo data is fictional. Do not enter real card numbers or bank credentials.
+Demo data is fictional. Do not enter real card numbers or bank credentials.
